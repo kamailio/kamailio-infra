@@ -19,10 +19,10 @@ jenkins_master_ec2_region: eu-central-1
 jenkins_master_ec2_ami:
   - architecture: amd64
     type: t3.xlarge
-    id: ami-07726a07d77d8e889
+    id: ami-0ec09d77ca5430b0e
   - architecture: arm64
     type: m6g.large
-    id: ami-067c3a21b063c0b79
+    id: ami-0225944d8b5a1778e
 jenkins_master_ec2_name: "ec2-{{ jenkins_master_environment }}"
 jenkins_master_ec2_security_group: jenkins_slave_production
 jenkins_master_ec2_subnet_id: subnet-01610fec8f69c035d

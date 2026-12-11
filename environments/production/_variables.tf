@@ -46,7 +46,7 @@ variable "jenkins_disk_volume" {
 ## VM details
 variable "ami" {
   type        = string
-  default     = "ami-0c126b747a6622692"
+  default     = "ami-06f22d9f974649beb"
   description = "AMI to use"
 }
 variable "instance_type" {
