@@ -1,12 +1,39 @@
 ---
 - name: Mount repository device by PARTUUID
   ansible.posix.mount:
-    path: /srv
+    path: "{{ __deb_mount_point }}"
     src: "PARTUUID={{ deb_repository_device }}"
     fstype: ext4
     opts: defaults,noatime
     passno: 2
     state: present
+  become: true
+
+- name: src mount letsencrypt dir
+  ansible.builtin.file:
+    path: "{{ __deb_mount_point}}/letsencrypt"
+    owner: root
+    group: root
+    state: directory
+    mode: '0755'
+  become: true
+
+- name: dest mount letsencrypt dir
+  ansible.builtin.file:
+    path: /etc/letsencrypt
+    owner: root
+    group: root
+    state: directory
+    mode: '0755'
+  become: true
+
+- name: Mount and bind a volume
+  ansible.posix.mount:
+    path: /etc/letsencrypt
+    src: "{{ __deb_mount_point }}/letsencrypt"
+    opts: bind
+    state: present
+    fstype: none
   become: true
 
 - name: Install packages
@@ -33,6 +60,18 @@
     name: apt-cacher-ng
     state: started
     enabled: true
+  become: true
+
+- name: cerbot install
+  ansible.builtin.import_role:
+    name: linuxmaniac.certbot
+  vars:
+    certbot_admin_email: "{{ deb_certbot_admin_email }}"
+    certbot_create_if_missing: "{{ deb_certbot_create }}"
+    certbot_auto_renew: false
+    certbot_certs: "{{ deb_certbot_certs }}"
+    certbot_testmode: "{{ deb_certbot_testmode }}"
+    certbot_create_method: nginx
   become: true
 
 - name: Check if certificate already exists.
