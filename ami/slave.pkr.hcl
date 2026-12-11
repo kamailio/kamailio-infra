@@ -16,14 +16,14 @@ variable "environment" {
   default = "dev"
 }
 
-variable "arch" {
-  type    = string
-  default = "amd64"
-}
-
-variable "instance_type" {
+variable "instance_amd64_type" {
   type    = string
   default = "t3.large"
+}
+
+variable "instance_arm64_type" {
+  type    = string
+  default = "m6g.large"
 }
 
 variable "region" {
@@ -36,12 +36,13 @@ variable "root_volume_size_gb" {
   default = 32
 }
 
-source "amazon-ebs" "debian" {
-  ami_name      = "kamailio-infra-slave-{{timestamp}}"
-  instance_type = var.instance_type
+source "amazon-ebs" "debian_amd64" {
+  ami_name      = "kamailio-infra-amd64-slave-{{timestamp}}"
+  instance_type = var.instance_amd64_type
   region        = var.region
   tags          = {
     Environment = var.environment
+    Architecture = "amd64"
   }
   launch_block_device_mappings {
     device_name           = "/dev/xvda"
@@ -51,7 +52,33 @@ source "amazon-ebs" "debian" {
   }
   source_ami_filter {
     filters = {
-      name                = "debian-13-${var.arch}-*"
+      name                = "debian-13-amd64-*"
+      root-device-type    = "ebs"
+      virtualization-type = "hvm"
+    }
+    most_recent = true
+    owners      = ["136693071363"] # amazon
+  }
+  ssh_username = "admin"
+}
+
+source "amazon-ebs" "debian_arm64" {
+  ami_name      = "kamailio-infra-arm64-slave-{{timestamp}}"
+  instance_type = var.instance_arm64_type
+  region        = var.region
+  tags          = {
+    Environment = var.environment
+    Architecture = "arm64"
+  }
+  launch_block_device_mappings {
+    device_name           = "/dev/xvda"
+    volume_size           = "${var.root_volume_size_gb}"
+    volume_type           = "gp2"
+    delete_on_termination = true
+  }
+  source_ami_filter {
+    filters = {
+      name                = "debian-13-arm64-*"
       root-device-type    = "ebs"
       virtualization-type = "hvm"
     }
@@ -63,7 +90,7 @@ source "amazon-ebs" "debian" {
 
 build {
   name    = "kamailio-debian13-ami"
-  sources = ["source.amazon-ebs.debian"]
+  sources = ["source.amazon-ebs.debian_amd64", "source.amazon-ebs.debian_arm64"]
 
   provisioner "ansible" {
     user                = "admin"
