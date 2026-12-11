@@ -17,9 +17,8 @@ roles:
     version: "7.4.7"
   - name: geerlingguy.java
     version: "2.6.1"
-  - name: linuxmaniac.jenkins
-    src: git@github.com:linuxmaniac/ansible-role-jenkins.git
-    scm: git
+  - name: geerlingguy.jenkins
+    version: "5.4.0"
   - name: geerlingguy.nginx
     version: "3.3.1"
   - name: linuxmaniac.certbot
