@@ -89,6 +89,15 @@
         state: touch
   become: true
 
+- name: nginx snippets dir
+  ansible.builtin.file:
+    path: "/etc/nginx/snippets"
+    owner: root
+    group: root
+    state: directory
+    mode: '0755'
+  become: true
+
 - name: nginx snippets
   ansible.builtin.template:
     src: "{{ item }}_snip.j2"
@@ -109,6 +118,17 @@
   ansible.builtin.import_tasks: block-ai.yml
   tags:
     - robots
+  become: true
+
+- name: install nginx
+  ansible.builtin.import_role:
+    name: geerlingguy.nginx
+  vars:
+    nginx_vhosts: "{{ deb_nginx_vhosts }}"
+    nginx_remove_default_vhost: true
+    nginx_proxy_cache_path: /var/cache/nginx keys_zone=acng_cache:10m max_size=100m
+    nginx_extra_http_options: |
+      limit_req_zone $request_uri zone=acng:10m rate=4r/s;
   become: true
 
 - name: html from jenkins-jobs

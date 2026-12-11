@@ -24,10 +24,10 @@ deb_nginx_vhosts:
     state: "present"
     access_log: /var/log/nginx/{{ deb_jenkins_servername }}_access.log
     extra_parameters: |
-      include snippets/block-ai-robots.conf;
-      include snippets/block-ai-bots.conf;
-      include snippets/norepo.conf;
-      include snippets/jenkins.conf;
+      include /etc/nginx/snippets/block-ai-robots.conf;
+      include /etc/nginx/snippets/block-ai-bots.conf;
+      include /etc/nginx/snippets/norepo.conf;
+      include /etc/nginx/snippets/jenkins.conf;
       http2 on;
       ssl_certificate     /etc/letsencrypt/live/{{ deb_jenkins_servername }}/fullchain.pem;
       ssl_certificate_key /etc/letsencrypt/live/{{ deb_jenkins_servername }}/privkey.pem;
@@ -41,9 +41,9 @@ deb_nginx_vhosts:
     extra_parameters: |
       listen 80;
       listen [::]:80;
-      include snippets/block-ai-robots.conf;
-      include snippets/block-ai-bots.conf;
-      include snippets/repo.conf;
+      include /etc/nginx/snippets/block-ai-robots.conf;
+      include /etc/nginx/snippets/block-ai-bots.conf;
+      include /etc/nginx/snippets/repo.conf;
       ssl_certificate     /etc/letsencrypt/live/{{ deb_repository_servername }}/fullchain.pem;
       ssl_certificate_key /etc/letsencrypt/live/{{ deb_repository_servername }}/privkey.pem;
       include /etc/letsencrypt/options-ssl-nginx.conf;
@@ -53,7 +53,7 @@ deb_nginx_vhosts:
     state: "present"
     access_log: /var/log/nginx/apt_cacher_access.log
     extra_parameters: |
-      include snippets/apt_cache.conf;
+      include /etc/nginx/snippets/apt_cache.conf;
 deb_jenkins_war_dir: /var/cache/jenkins/war/
 deb_jenkins_master_home: /var/lib/jenkins/
 deb_repository_basedir: /srv/repository
