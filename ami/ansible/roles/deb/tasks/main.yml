@@ -77,6 +77,7 @@
 - name: Check if certificate already exists.
   ansible.builtin.stat:
     path: "/etc/letsencrypt/live/{{ deb_jenkins_servername }}/cert.pem"
+    follow: true
   register: deb_letsencrypt_cert
   become: true
 
@@ -101,6 +102,7 @@
       ansible.builtin.copy:
         src: /etc/ssl/certs/ssl-cert-snakeoil.pem
         dest: "/etc/letsencrypt/live/{{ item }}/fullchain.pem"
+        force: false
         owner: root
         group: root
         mode: '0644'
@@ -112,6 +114,7 @@
       ansible.builtin.copy:
         src: /etc/ssl/private/ssl-cert-snakeoil.key
         dest: "/etc/letsencrypt/live/{{ item }}/privkey.pem"
+        force: false
         owner: root
         group: root
         mode: '0644'
